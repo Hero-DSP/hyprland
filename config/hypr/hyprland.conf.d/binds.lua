@@ -174,7 +174,7 @@ hl.bind("ALT + A", hl.dsp.exec_raw("vb-core-launcher --ai"), { description = "AI
 -- ###########################################################################
 
 hl.bind("SUPER + SHIFT + D", function()
-  local LAYOUTS = { "dwindle", "master", "scrolling", "monocle" }
+  local LAYOUTS = { "dwindle", "scrolling", "master", "monocle" }
 
   local LAYOUT_INDEX = {}
   for i, name in ipairs(LAYOUTS) do
