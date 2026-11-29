@@ -59,8 +59,8 @@ hl.config({
   plugin = {
     scrolloverview = {
       gesture_distance = 300,
-      scale = 0.7,
-      workspace_gap = 40,
+      scale = 0.82,
+      workspace_gap = 25,
       layout = "vertical", -- "vertical", "horizontal", or "auto"
       input = {
         touchpad_scroll_factor = 3.0, -- boost 2-finger touchpad scroll distance
