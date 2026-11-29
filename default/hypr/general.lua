@@ -73,7 +73,7 @@ if hl.plugin and hl.plugin.scrolloverview then
         blur = true,
         shadow = {
           enabled = true,
-          range = 50,
+          range = 15,
         },
       },
     },
