@@ -624,3 +624,15 @@ end
 hl.bind(mainMod .. " + O", function()
   hl.plugin.scrolloverview.overview("toggle all")
 end, { description = "Toggle scroll overview" })
+
+hl.plugin.scrolloverview.gesture({
+  fingers = 3,
+  direction = "up",
+  action = "overview",
+})
+
+hl.plugin.scrolloverview.gesture({
+  fingers = 3,
+  direction = "down",
+  action = "overview",
+})
