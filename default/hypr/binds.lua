@@ -621,18 +621,20 @@ if chassis_type ~= "vm" then
   end, { description = "GPU monitor (nvtop)" })
 end
 
-hl.bind(mainMod .. " + O", function()
-  hl.plugin.scrolloverview.overview("toggle all")
-end, { description = "Toggle scroll overview" })
+if hl.plugin and hl.plugin.scrolloverview then
+  hl.bind(mainMod .. " + O", function()
+    hl.plugin.scrolloverview.overview("toggle all")
+  end, { description = "Toggle scroll overview" })
 
-hl.plugin.scrolloverview.gesture({
-  fingers = 3,
-  direction = "up",
-  action = "overview",
-})
+  hl.plugin.scrolloverview.gesture({
+    fingers = 3,
+    direction = "up",
+    action = "overview",
+  })
 
-hl.plugin.scrolloverview.gesture({
-  fingers = 3,
-  direction = "down",
-  action = "overview",
-})
+  hl.plugin.scrolloverview.gesture({
+    fingers = 3,
+    direction = "down",
+    action = "overview",
+  })
+end
