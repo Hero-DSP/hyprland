@@ -620,3 +620,7 @@ if chassis_type ~= "vm" then
     Hypr.Helpers.LaunchTUI("/usr/bin/nvtop", "vb-launch-tui -- nvtop")
   end, { description = "GPU monitor (nvtop)" })
 end
+
+hl.bind(mainMod .. " + O", function()
+  hl.plugin.scrolloverview.overview("toggle all")
+end, { description = "Toggle scroll overview" })

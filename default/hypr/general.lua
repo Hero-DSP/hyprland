@@ -55,3 +55,24 @@ hl.config({
   },
 })
 hl.exec_cmd("hyprctl keyword workspace 'special:scratchpad, gapsout:25'")
+hl.config({
+  plugin = {
+    scrolloverview = {
+      gesture_distance = 300,
+      scale = 0.7,
+      workspace_gap = 40,
+      layout = "vertical", -- "vertical", "horizontal", or "auto"
+      input = {
+        touchpad_scroll_factor = 3.0, -- boost 2-finger touchpad scroll distance
+        scroll_event_delay = 150, -- ms between workspace scroll steps
+      },
+      wallpaper = 2, -- 0: global only, 1: per-workspace only, 2: both
+      wallpaper_layer = "auto",
+      blur = true,
+      shadow = {
+        enabled = true,
+        range = 50,
+      },
+    },
+  },
+})
