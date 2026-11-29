@@ -196,3 +196,37 @@ hl.bind("SUPER + SHIFT + D", function()
   -- You can also use hl.notification().
   hl.dispatch(hl.dsp.exec_raw("notify-send -t 2000 -r 100 'Hyprland' 'Current layout: " .. next_layout .. "'"))
 end, { description = "Cycle window layout" })
+
+local mainMod = "SUPER"
+
+local function when_scrolling(scrolling_fn, fallback_fn)
+  return function()
+    local ws = hl.get_active_workspace()
+    if ws and ws.tiled_layout == "scrolling" then
+      scrolling_fn(ws)
+    elseif fallback_fn then
+      fallback_fn(ws)
+    end
+  end
+end
+
+local horiz_keys = {
+  { key = "Left", dir = "left", col = "l" },
+  { key = "Right", dir = "right", col = "r" },
+  { key = "J", dir = "left", col = "l" },
+  { key = "L", dir = "right", col = "r" },
+}
+
+for _, k in ipairs(horiz_keys) do
+  local combo = mainMod .. " + SHIFT + " .. k.key
+  hl.unbind(combo)
+  hl.bind(
+    combo,
+    when_scrolling(function()
+      Hypr.Act.layout("swapcol " .. k.col)
+    end, function()
+      Hypr.Act.window.move({ direction = k.dir })
+    end),
+    { description = "Swap column " .. k.dir .. " (scrolling) / move window " .. k.dir }
+  )
+end
