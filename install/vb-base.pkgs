@@ -77,7 +77,7 @@ aws-cli-v2
 google-cloud-cli
 vault
 
-//gcloud and claude after installing from cachy though they maynot have it
+# Note: google-cloud-cli and claude-code are listed above; verify availability on CachyOS
 
 ##### AI & Development Utilities
 uv
