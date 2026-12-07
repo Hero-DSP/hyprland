@@ -10,9 +10,9 @@ hl.config({
 
   misc = {
     col = {
-      splash = "rgb(161616)",
+      splash = "rgb(202020)",
     },
-    background_color = "rgb(161616)",
+    background_color = "rgb(202020)",
   },
 
   group = {
