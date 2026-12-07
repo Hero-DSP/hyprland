@@ -10,7 +10,7 @@ helpers::symlink "$HOME/.config/vibranium/current/theme/btop.theme" \
   "$HOME/.config/btop/themes/vibranium.theme"
 
 gsettings set org.gnome.desktop.interface icon-theme "Papirus-Dark"
-gsettings set org.gnome.desktop.interface font-name "Noto Sans 10"
+gsettings set org.gnome.desktop.interface font-name "Noto Sans 11"
 gsettings set org.gnome.desktop.interface icon-theme 'Vibranium'
 
 mkdir -p ~/.config/gtk-3.0
@@ -42,7 +42,7 @@ fi
 
 for file in "${BROWSER_COLORS_FILES[@]}"; do
   helpers::backup_path "$file"
-  printf '{ "BrowserThemeColor": "#192330" }\n' | sudo tee "$file" >/dev/null
+  printf '{ "BrowserThemeColor": "#202020" }\n' | sudo tee "$file" >/dev/null
   sudo chown "$USER:$USER" "$file"
 done
 
