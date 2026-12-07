@@ -1,0 +1,134 @@
+#!/bin/bash
+
+_default_apps_name() {
+  local desktop="$1"
+  [[ -z "$desktop" ]] && { echo "None"; return; }
+  local dir file name
+  for dir in "$HOME/.local/share/applications" /usr/local/share/applications /usr/share/applications; do
+    file="$dir/$desktop"
+    if [[ -f "$file" ]]; then
+      name=$(grep -m1 '^Name=' "$file" | cut -d= -f2-)
+      [[ -n "$name" ]] && { echo "$name"; return; }
+    fi
+  done
+  echo "${desktop%.desktop}"
+}
+
+_default_apps_get() {
+  local mime="$1"
+  if [[ "$mime" == "x-terminal" ]]; then
+    local term_desktop
+    term_desktop=$(grep -m1 '\.desktop$' "$HOME/.config/xdg-terminals.list" 2>/dev/null)
+    _default_apps_name "$term_desktop"
+    return
+  fi
+  _default_apps_name "$(xdg-mime query default "$mime" 2>/dev/null)"
+}
+
+_default_apps_set() {
+  local desktop="$1"
+  shift
+  local mimes=("$@")
+
+  if [[ "${mimes[0]}" == "x-terminal" ]]; then
+    mkdir -p "$HOME/.config"
+    printf '%s\n' "$desktop" > "$HOME/.config/xdg-terminals.list"
+    notify-send -a "Default Apps" "Terminal updated" "$(_default_apps_name "$desktop")"
+    return
+  fi
+
+  xdg-mime default "$desktop" "${mimes[@]}"
+  notify-send -a "Default Apps" "Default updated" "$(_default_apps_name "$desktop")"
+}
+
+_default_apps_list_candidates() {
+  local mime="$1"
+  local dir file base
+  declare -A seen=()
+
+  for dir in "$HOME/.local/share/applications" /usr/local/share/applications /usr/share/applications; do
+    [[ -d "$dir" ]] || continue
+    while IFS= read -r -d '' file; do
+      base="${file##*/}"
+      [[ -n "${seen[$base]}" ]] && continue
+      grep -qE '^NoDisplay=true|^Hidden=true' "$file" && continue
+      if [[ "$mime" == "x-terminal" ]]; then
+        grep -qE '^Categories=.*TerminalEmulator' "$file" || continue
+      else
+        grep -qE "^MimeType=.*${mime}(;|$)" "$file" || continue
+      fi
+      seen["$base"]=1
+      printf '%s\n' "$base"
+    done < <(find "$dir" -maxdepth 1 -name '*.desktop' -print0 2>/dev/null)
+  done
+}
+
+_default_apps_pick() {
+  local title="$1"
+  shift
+  local mimes=("$@")
+  local primary="${mimes[0]}"
+
+  _b_pick() {
+    local current desktop label
+    current=$(xdg-mime query default "$primary" 2>/dev/null)
+    [[ "$primary" == "x-terminal" ]] && current=$(grep -m1 '\.desktop$' "$HOME/.config/xdg-terminals.list" 2>/dev/null)
+
+    while IFS= read -r desktop; do
+      [[ -z "$desktop" ]] && continue
+      label="$(_default_apps_name "$desktop")"
+      [[ "$desktop" == "$current" ]] && label="$label  (active)"
+      cfgr::item::action \
+        --label "$label" \
+        --func "_default_apps_set '$desktop' ${mimes[*]}; _default_apps_menu"
+    done < <(_default_apps_list_candidates "$primary")
+  }
+
+  cfgr::run "$title" "_b_pick"
+}
+
+_default_apps_menu() {
+  _b_defaults() {
+    cfgr::item::action \
+      --label "Browser: $(_default_apps_get 'x-scheme-handler/http')" \
+      --func "_default_apps_pick 'Default Browser' x-scheme-handler/http x-scheme-handler/https text/html" \
+      --icon vb-pwa
+
+    cfgr::item::action \
+      --label "Files: $(_default_apps_get 'inode/directory')" \
+      --func "_default_apps_pick 'Default File Manager' inode/directory" \
+      --icon vb-package
+
+    cfgr::item::action \
+      --label "Terminal: $(_default_apps_get 'x-terminal')" \
+      --func "_default_apps_pick 'Default Terminal' x-terminal" \
+      --icon vb-console
+
+    cfgr::item::action \
+      --label "PDF: $(_default_apps_get 'application/pdf')" \
+      --func "_default_apps_pick 'Default PDF Viewer' application/pdf" \
+      --icon vb-help
+
+    cfgr::item::action \
+      --label "Editor: $(_default_apps_get 'text/plain')" \
+      --func "_default_apps_pick 'Default Text Editor' text/plain text/x-shellscript application/json" \
+      --icon vb-tools
+
+    cfgr::item::action \
+      --label "Video: $(_default_apps_get 'video/mp4')" \
+      --func "_default_apps_pick 'Default Video Player' video/mp4 video/x-matroska video/webm" \
+      --icon vb-video
+
+    cfgr::item::action \
+      --label "Images: $(_default_apps_get 'image/png')" \
+      --func "_default_apps_pick 'Default Image Viewer' image/png image/jpeg image/webp" \
+      --icon vb-screenshot
+  }
+
+  cfgr::run "Default Apps" "_b_defaults"
+}
+
+cfgr::item::action \
+  --label "Default Apps" \
+  --func "_default_apps_menu" \
+  --icon vb-settings
