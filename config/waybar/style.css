@@ -22,12 +22,12 @@
   background: @background;
   color:      @foreground;
 
-  font-family: 'Symbols Nerd Font Mono', 'Liberation Mono Regular';
-  font-size:  11px;
+  font-family: 'Symbols Nerd Font Mono', 'JetBrainsMono Nerd Font Mono';
+  font-size:  12.5px;
 }
 
 tooltip, tooltip label {
-  font-size: 12px;
+  font-size: 13px;
   background: black;
   color: white;
 }
@@ -53,7 +53,7 @@ tooltip, tooltip label {
 }
 
 .modules-right .module {
-  font-size: 11.5px;
+  font-size: 12.5px;
   margin: 0px 7px;
 }
 
