@@ -131,4 +131,4 @@ _default_apps_menu() {
 cfgr::item::action \
   --label "Default Apps" \
   --func "_default_apps_menu" \
-  --icon vb-settings
+  --icon vb-pwa
