@@ -9,8 +9,8 @@ fi
 
 . /etc/os-release
 
-if [[ "$NAME" != "Arch Linux" ]]; then
-  echo "Only vanilla Arch supported!" >&2
+if [[ "${ID:-}" != "arch" && "${ID_LIKE:-}" != *"arch"* ]]; then
+  echo "Only Arch-based distributions are supported!" >&2
   exit 1
 fi
 

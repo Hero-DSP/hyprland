@@ -5,7 +5,7 @@ if ! vb-hw-gpu nvidia; then
 fi
 
 # Match the installed kernel variant so dkms gets headers for the exact kernel that is running.
-kernel_pkg="$(pacman -Qqs '^linux(-zen|-lts|-hardened)?$' | head -1)"
+kernel_pkg="$(pacman -Qoq "/usr/lib/modules/$(uname -r)/vmlinuz" 2>/dev/null | head -1)"
 
 if [[ -z "$kernel_pkg" ]]; then
   helpers::log::error "Could not determine installed kernel package, aborting NVIDIA setup" >&2
