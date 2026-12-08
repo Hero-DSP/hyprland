@@ -31,8 +31,14 @@ These shortcuts cover everyday desktop usage.
 | ++super+q++ | Close active window |
 | ++super+shift+q++ | Force close active window |
 | ++super+f++ | Toggle fullscreen |
+| ++super+m++ | Toggle maximize |
 | ++super+shift+f++ | Toggle floating |
-| ++super+a++ | Application launcher |
+| ++super+c++ | Center floating window |
+| ++super+shift+p++ | Pin active window |
+| ++super+shift+d++ | Cycle window layout |
+| ++super+space++ | Vibranium menu |
+| ++super+slash++ | Application launcher |
+| ++super+u++ | Utilities menu |
 | ++super+e++ | File manager |
 | ++super+v++ | Clipboard history |
 | ++super+shift+v++ | Clear clipboard |
@@ -40,8 +46,9 @@ These shortcuts cover everyday desktop usage.
 | ++super+shift+a++ | Screenshot: active window |
 | ++super+shift+z++ | Screenshot: entire screen |
 | ++print++ | Annotated screenshot |
-| ++super+m++ | Toggle microphone mute |
-| ++super+b++ | Cycle power profiles |
+| ++super+b++ | Open browser |
+| ++super+shift+m++ | Mute microphone |
+| ++super+p++ | Next power profile |
 | ++super+period++ | Emoji picker |
 | ++super+return++ | Terminal |
 | ++super+shift+return++ | Floating terminal |
@@ -70,17 +77,13 @@ These shortcuts open menus and Vibranium-specific functionality.
 
 | Shortcut | Action |
 |----------|--------|
-| ++ctrl+alt+v++ | Vibranium menu |
-| ++ctrl+alt+u++ | Utilities menu |
 | ++ctrl+alt+t++ | Theme picker |
 | ++ctrl+alt+w++ | Next wallpaper |
 | ++ctrl+alt+c++ | Color picker |
-| ++ctrl+alt+r++ | Recording menu |
 | ++ctrl+alt+p++ | Password manager |
-| ++ctrl+alt+l++ | Lock session |
-| ++ctrl+alt+delete++ | Power menu |
 | ++ctrl+alt+f++ | Freeze or unfreeze a process |
-| ++super+alt+escape++ | Alternate power menu |
+| ++ctrl+alt+delete++ | Power menu |
+| ++super+alt+l++ | Lock session |
 
 ## Hardware keys
 
@@ -110,6 +113,8 @@ The most important shortcuts are:
 - ++super+g++ — create or toggle a group
 - ++alt+j++ / ++alt+l++ — switch between grouped windows
 - ++alt+1++ … ++alt+0++ — jump directly to a grouped window
+- ++super+shift+g++ — eject window from group
+- ++super+ctrl+j++ / ++super+ctrl+l++ / ++super+ctrl+i++ / ++super+ctrl+k++ — merge window into group
 - ++super+ctrl+g++ — lock or unlock the group
 
 See [Window groups](window-groups.md) for complete documentation.
