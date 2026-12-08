@@ -278,7 +278,7 @@ fi
 
 log Info "Setting wallpaper: $WALLPAPER_PATH"
 log Info "awww img command: fade duration=0.5 step=255 path=$WALLPAPER_PATH"
-awww img -t fade --transition-duration 0.5 --transition-step 255 "$WALLPAPER_PATH" &
+awww img --filter Lanczos3 -t fade --transition-duration 0.5 --transition-step 255 "$WALLPAPER_PATH" &
 ln -sf "$WALLPAPER_PATH" "$XDG_CONFIG_HOME/vibranium/current/background"
 log Info "Symlink updated: $XDG_CONFIG_HOME/vibranium/current/background -> $WALLPAPER_PATH"
 
