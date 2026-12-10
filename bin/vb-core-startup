@@ -36,8 +36,7 @@ for dir in "$autostart_dir" /etc/xdg/autostart; do
     exec_cmd=$(awk -F= '/^Exec=/{sub(/^Exec=/, ""); gsub(/%[fFuUdDnNickvm]/, ""); print; exit}' "$desktop_file")
     [[ -n "$exec_cmd" ]] || continue
 
-    # shellcheck disable=SC2086
-    setsid -f app2unit -- $exec_cmd
+    setsid -f app2unit -- sh -c "exec $exec_cmd"
   done
 done
 
