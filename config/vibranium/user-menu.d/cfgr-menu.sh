@@ -146,12 +146,23 @@ _autostart_apps_toggle() {
   if [[ -f "$target" ]] && ! grep -q '^Hidden=true' "$target"; then
     sed -i '/^Hidden=/d' "$target"
     printf 'Hidden=true\n' >> "$target"
-    notify-send -a "Autostart Apps" "Autostart disabled" "$name"
+    notify-send -a "Autostart" "App disabled" "$name"
   else
     [[ -f "$target" ]] || cp "$src" "$target"
     sed -i '/^Hidden=/d' "$target"
     printf 'Hidden=false\n' >> "$target"
-    notify-send -a "Autostart Apps" "Autostart enabled" "$name"
+    notify-send -a "Autostart" "App enabled" "$name"
+  fi
+}
+
+_autostart_service_toggle() {
+  local unit="$1"
+  if systemctl --user is-enabled "$unit" &>/dev/null; then
+    systemctl --user disable --now "$unit" &>/dev/null
+    notify-send -a "Autostart" "Service disabled" "$unit"
+  else
+    systemctl --user enable --now "$unit" &>/dev/null
+    notify-send -a "Autostart" "Service enabled" "$unit"
   fi
 }
 
@@ -189,6 +200,26 @@ _autostart_apps_add_menu() {
   cfgr::run "Add Autostart App" "_b_autostart_add"
 }
 
+_autostart_services_menu() {
+  _b_services() {
+    local unit state label
+    while IFS=' ' read -r unit state _; do
+      [[ "$unit" == *.service ]] || continue
+      [[ "$state" == "static" || "$state" == "indirect" || "$state" == "masked" ]] && continue
+      if [[ "$state" == "enabled" ]]; then
+        label="${unit%.service}  (enabled)"
+      else
+        label="${unit%.service}  (disabled)"
+      fi
+      cfgr::item::action \
+        --label "$label" \
+        --func "_autostart_service_toggle '$unit'; _autostart_services_menu"
+    done < <(systemctl --user list-unit-files --type=service --no-legend --no-pager 2>/dev/null | sort)
+  }
+
+  cfgr::run "Startup Services" "_b_services"
+}
+
 _autostart_apps_menu() {
   _b_autostart() {
     local autostart_dir="$HOME/.config/autostart"
@@ -198,6 +229,11 @@ _autostart_apps_menu() {
       --label "+ Add App" \
       --func "_autostart_apps_add_menu" \
       --icon vb-install
+
+    cfgr::item::action \
+      --label "User Services" \
+      --func "_autostart_services_menu" \
+      --icon vb-settings
 
     mkdir -p "$autostart_dir"
     while IFS= read -r -d '' file; do
@@ -215,10 +251,10 @@ _autostart_apps_menu() {
     done < <(find "$autostart_dir" -maxdepth 1 -name '*.desktop' -print0 2>/dev/null | sort -z)
   }
 
-  cfgr::run "Autostart Apps" "_b_autostart"
+  cfgr::run "Autostart" "_b_autostart"
 }
 
 cfgr::item::action \
-  --label "Autostart Apps" \
+  --label "Autostart" \
   --func "_autostart_apps_menu" \
   --icon vb-launcher
