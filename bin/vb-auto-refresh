@@ -1,37 +1,62 @@
 #!/usr/bin/env bash
 
-[[ -r /sys/class/power_supply/ACAD/online ]] || exit 0
-
-export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-if [[ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
-  sig_dir=$(find "$XDG_RUNTIME_DIR/hypr" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | head -n 1)
-  [[ -n "$sig_dir" ]] && export HYPRLAND_INSTANCE_SIGNATURE=$(basename "$sig_dir")
-fi
+ac_dev=$(/usr/bin/upower -e 2>/dev/null | grep -m1 'line_power_')
+[[ -n "$ac_dev" ]] || exit 0
 
 MON_CONF="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprland.conf.d/monitors.lua"
-last_rate=""
+last_mode=""
 
-set_rate() {
-  local rate="$1"
-  [[ "$rate" == "$last_rate" ]] && return 0
-  last_rate="$rate"
-  sed -i "/output = \"eDP-1\"/,/^})/ s/mode = \"[^\"]*\"/mode = \"1920x1080@${rate}\"/" "$MON_CONF"
+sync_hypr_env() {
+  export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+  local sig_dir
+  sig_dir=$(find "$XDG_RUNTIME_DIR/hypr" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | head -n 1)
+  [[ -n "$sig_dir" ]] && export HYPRLAND_INSTANCE_SIGNATURE=$(basename "$sig_dir")
+}
+
+apply_power_mode() {
+  local on_ac="$1"
+  sync_hypr_env
+
+  local mon_block output modes_line res high_hz low_hz target_hz target_mode
+  mon_block=$(/usr/bin/hyprctl monitors 2>/dev/null | awk '/^Monitor eDP-/{flag=1; print; next} /^Monitor /{flag=0} flag')
+  output=$(awk '/^Monitor /{print $2; exit}' <<< "$mon_block")
+  [[ -n "$output" ]] || return 0
+
+  modes_line=$(awk -F'availableModes: ' '/availableModes:/{print $2; exit}' <<< "$mon_block")
+  res=$(awk '{print $1}' <<< "$modes_line" | cut -d'@' -f1)
+  [[ -n "$res" ]] || return 0
+
+  high_hz=$(tr ' ' '\n' <<< "$modes_line" | grep "^${res}@" | sed -E 's/.*@([0-9]+).*/\1/' | sort -nu | tail -n1)
+  low_hz=$(tr ' ' '\n' <<< "$modes_line" | grep "^${res}@" | sed -E 's/.*@([0-9]+).*/\1/' | sort -nu | head -n1)
+  [[ -n "$high_hz" && -n "$low_hz" && "$high_hz" != "$low_hz" ]] || return 0
+
+  if [[ "$on_ac" == "1" ]]; then
+    target_hz="$high_hz"
+  else
+    target_hz="$low_hz"
+  fi
+
+  target_mode="${res}@${target_hz}"
+  [[ "$target_mode" == "$last_mode" ]] && return 0
+  last_mode="$target_mode"
+
+  sed -i "/output = \"${output}\"/,/^})/ s/mode = \"[^\"]*\"/mode = \"${target_mode}\"/" "$MON_CONF"
   /usr/bin/hyprctl reload >/dev/null 2>&1
 }
 
-if [[ "$(</sys/class/power_supply/ACAD/online)" == "1" ]]; then
-  set_rate 144
+if /usr/bin/upower -i "$ac_dev" 2>/dev/null | grep -q 'online:.*yes'; then
+  apply_power_mode 1
 else
-  set_rate 60
+  apply_power_mode 0
 fi
 
 if [[ "${1:-}" == "--daemon" ]]; then
   exec /usr/bin/dbus-monitor --system \
-    "type='signal',path='/org/freedesktop/UPower/devices/line_power_ACAD',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged'" | \
+    "type='signal',path='${ac_dev}',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged'" | \
   while IFS= read -r line; do
     case "$line" in
-      *"boolean false"*) set_rate 60 ;;
-      *"boolean true"*)  set_rate 144 ;;
+      *"boolean false"*) apply_power_mode 0 ;;
+      *"boolean true"*)  apply_power_mode 1 ;;
     esac
   done
 fi
