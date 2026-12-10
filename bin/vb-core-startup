@@ -19,16 +19,26 @@ export -f helpers::check
 export BASH_ENV="$VIBRANIUM/bin/vb-lib-core"
 
 autostart_dir="${XDG_CONFIG_HOME:-$HOME/.config}/autostart"
+declare -A xdg_seen=()
 
-# XDG autostart entries
-for desktop_file in "$autostart_dir"/*.desktop; do
-  [[ -f "$desktop_file" ]] || continue
-  grep -q '^Hidden=true' "$desktop_file" && continue
-  exec_cmd=$(awk -F= '/^Exec=/{sub(/^Exec=/, ""); gsub(/%[fFuUdDnNickvm]/, ""); print; exit}' "$desktop_file")
-  [[ -n "$exec_cmd" ]] || continue
+# XDG autostart entries (user overrides take precedence over /etc/xdg/autostart)
+for dir in "$autostart_dir" /etc/xdg/autostart; do
+  [[ -d "$dir" ]] || continue
+  for desktop_file in "$dir"/*.desktop; do
+    [[ -f "$desktop_file" ]] || continue
+    base="${desktop_file##*/}"
+    [[ -n "${xdg_seen[$base]:-}" ]] && continue
+    xdg_seen["$base"]=1
+    grep -q '^Hidden=true' "$desktop_file" && continue
+    if grep -q '^OnlyShowIn=' "$desktop_file" && ! grep -qE '^OnlyShowIn=.*Hyprland' "$desktop_file"; then
+      continue
+    fi
+    exec_cmd=$(awk -F= '/^Exec=/{sub(/^Exec=/, ""); gsub(/%[fFuUdDnNickvm]/, ""); print; exit}' "$desktop_file")
+    [[ -n "$exec_cmd" ]] || continue
 
-  # shellcheck disable=SC2086
-  setsid -f app2unit -- $exec_cmd
+    # shellcheck disable=SC2086
+    setsid -f app2unit -- $exec_cmd
+  done
 done
 
 # Run the default startup scripts first

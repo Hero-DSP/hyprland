@@ -237,19 +237,29 @@ _autostart_apps_menu() {
       --icon vb-settings
 
     mkdir -p "$autostart_dir"
-    while IFS= read -r -d '' file; do
-      base="${file##*/}"
-      name=$(awk -F= '/^Name=/{print $2; exit}' "$file")
-      [[ -n "$name" ]] || name=$(_default_apps_name "$base")
-      if grep -q '^Hidden=true' "$file"; then
-        label="$name  (disabled)"
-      else
-        label="$name  (enabled)"
-      fi
-      cfgr::item::action \
-        --label "$label" \
-        --func "_autostart_apps_toggle '$base' '$file'; _autostart_apps_menu"
-    done < <(find "$autostart_dir" -maxdepth 1 -name '*.desktop' -print0 2>/dev/null | sort -z)
+    local dir
+    declare -A seen_auto=()
+    for dir in "$autostart_dir" /etc/xdg/autostart; do
+      [[ -d "$dir" ]] || continue
+      while IFS= read -r -d '' file; do
+        base="${file##*/}"
+        [[ -n "${seen_auto[$base]:-}" ]] && continue
+        if grep -q '^OnlyShowIn=' "$file" && ! grep -qE '^OnlyShowIn=.*Hyprland' "$file"; then
+          continue
+        fi
+        seen_auto["$base"]=1
+        name=$(awk -F= '/^Name=/{print $2; exit}' "$file")
+        [[ -n "$name" ]] || name=$(_default_apps_name "$base")
+        if grep -q '^Hidden=true' "$file"; then
+          label="$name  (disabled)"
+        else
+          label="$name  (enabled)"
+        fi
+        cfgr::item::action \
+          --label "$label" \
+          --func "_autostart_apps_toggle '$base' '$file'; _autostart_apps_menu"
+      done < <(find "$dir" -maxdepth 1 -name '*.desktop' -print0 2>/dev/null | sort -z)
+    done
   }
 
   cfgr::run "Autostart" "_b_autostart"
