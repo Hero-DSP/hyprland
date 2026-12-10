@@ -18,19 +18,18 @@ export -f helpers::check
 # Point child bash processes at the lib so they auto-source it.
 export BASH_ENV="$VIBRANIUM/bin/vb-lib-core"
 
-# shellcheck disable=SC2016
-awk_expr='/^Exec=/{print substr($0, 6); nextfile}'
-autostart_dir="$XDG_CONFIG_HOME/autostart"
+autostart_dir="${XDG_CONFIG_HOME:-$HOME/.config}/autostart"
 
 # XDG autostart entries
-while IFS= read -r exec_cmd; do
-  if [[ ! -n "$exec_cmd" ]]; then
-    continue
-  fi
+for desktop_file in "$autostart_dir"/*.desktop; do
+  [[ -f "$desktop_file" ]] || continue
+  grep -q '^Hidden=true' "$desktop_file" && continue
+  exec_cmd=$(awk -F= '/^Exec=/{sub(/^Exec=/, ""); gsub(/%[fFuUdDnNickvm]/, ""); print; exit}' "$desktop_file")
+  [[ -n "$exec_cmd" ]] || continue
 
   # shellcheck disable=SC2086
   setsid -f app2unit -- $exec_cmd
-done < <(awk "$awk_expr" "$autostart_dir" 2> /dev/null)
+done
 
 # Run the default startup scripts first
 HOOKS=("$VIBRANIUM"/default/hooks/startup/*.sh)

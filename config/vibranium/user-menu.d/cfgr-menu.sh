@@ -132,3 +132,69 @@ cfgr::item::action \
   --label "Default Apps" \
   --func "_default_apps_menu" \
   --icon vb-pwa
+
+_autostart_apps_toggle() {
+  local base="$1"
+  local src="$2"
+  local autostart_dir="$HOME/.config/autostart"
+  local target="$autostart_dir/$base"
+  local name
+
+  mkdir -p "$autostart_dir"
+  name=$(_default_apps_name "$base")
+
+  if [[ -f "$target" ]] && ! grep -q '^Hidden=true' "$target"; then
+    sed -i '/^Hidden=/d' "$target"
+    printf 'Hidden=true\n' >> "$target"
+    notify-send -a "Autostart Apps" "Autostart disabled" "$name"
+  else
+    [[ -f "$target" ]] || cp "$src" "$target"
+    sed -i '/^Hidden=/d' "$target"
+    printf 'Hidden=false\n' >> "$target"
+    notify-send -a "Autostart Apps" "Autostart enabled" "$name"
+  fi
+}
+
+_autostart_apps_list() {
+  local dir file base
+  declare -A seen=()
+
+  for dir in "$HOME/.local/share/applications" /usr/local/share/applications /usr/share/applications; do
+    [[ -d "$dir" ]] || continue
+    while IFS= read -r -d '' file; do
+      base="${file##*/}"
+      [[ -n "${seen[$base]:-}" ]] && continue
+      grep -q '^NoDisplay=true' "$file" && continue
+      grep -q '^Exec=' "$file" || continue
+      seen["$base"]=1
+      printf '%s\t%s\t%s\n' "$(_default_apps_name "$base")" "$base" "$file"
+    done < <(find "$dir" -maxdepth 1 -name '*.desktop' -print0 2>/dev/null)
+  done | sort -f -k1,1
+}
+
+_autostart_apps_menu() {
+  _b_autostart() {
+    local autostart_dir="$HOME/.config/autostart"
+    local name base file target label
+
+    while IFS=$'\t' read -r name base file; do
+      [[ -z "$base" ]] && continue
+      target="$autostart_dir/$base"
+      if [[ -f "$target" ]] && ! grep -q '^Hidden=true' "$target"; then
+        label="$name  (enabled)"
+      else
+        label="$name"
+      fi
+      cfgr::item::action \
+        --label "$label" \
+        --func "_autostart_apps_toggle '$base' '$file'; _autostart_apps_menu"
+    done < <(_autostart_apps_list)
+  }
+
+  cfgr::run "Autostart Apps" "_b_autostart"
+}
+
+cfgr::item::action \
+  --label "Autostart Apps" \
+  --func "_autostart_apps_menu" \
+  --icon vb-launcher
