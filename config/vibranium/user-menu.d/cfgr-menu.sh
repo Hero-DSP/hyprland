@@ -174,7 +174,7 @@ _autostart_apps_candidates() {
     [[ -d "$dir" ]] || continue
     while IFS= read -r -d '' file; do
       base="${file##*/}"
-      [[ -n "${seen[$base]:-}" ]] && continue
+      [[ -n "${seen[$base]:-}" || "$base" == power-*.desktop ]] && continue
       grep -qE '^NoDisplay=true|^Hidden=true' "$file" && continue
       grep -q '^Exec=' "$file" || continue
       if grep -q '^OnlyShowIn=' "$file" && ! grep -qE '^OnlyShowIn=.*Hyprland' "$file"; then
