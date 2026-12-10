@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+if [[ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+  sig_dir=$(find "$XDG_RUNTIME_DIR/hypr" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | head -n 1)
+  [[ -n "$sig_dir" ]] && export HYPRLAND_INSTANCE_SIGNATURE=$(basename "$sig_dir")
+fi
+
+MON_CONF="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprland.conf.d/monitors.lua"
+last_rate=""
+
+set_rate() {
+  local rate="$1"
+  [[ "$rate" == "$last_rate" ]] && return 0
+  last_rate="$rate"
+  sed -i "/output = \"eDP-1\"/,/^})/ s/mode = \"[^\"]*\"/mode = \"1920x1080@${rate}\"/" "$MON_CONF"
+  /usr/bin/hyprctl reload >/dev/null 2>&1
+}
+
+if [[ "$(</sys/class/power_supply/ACAD/online)" == "1" ]]; then
+  set_rate 144
+else
+  set_rate 60
+fi
+
+if [[ "${1:-}" == "--daemon" ]]; then
+  exec /usr/bin/dbus-monitor --system \
+    "type='signal',path='/org/freedesktop/UPower/devices/line_power_ACAD',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged'" | \
+  while IFS= read -r line; do
+    case "$line" in
+      *"boolean false"*) set_rate 60 ;;
+      *"boolean true"*)  set_rate 144 ;;
+    esac
+  done
+fi
