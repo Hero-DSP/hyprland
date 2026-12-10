@@ -155,7 +155,7 @@ _autostart_apps_toggle() {
   fi
 }
 
-_autostart_apps_list() {
+_autostart_apps_candidates() {
   local dir file base
   declare -A seen=()
 
@@ -164,31 +164,55 @@ _autostart_apps_list() {
     while IFS= read -r -d '' file; do
       base="${file##*/}"
       [[ -n "${seen[$base]:-}" ]] && continue
-      grep -q '^NoDisplay=true' "$file" && continue
+      grep -qE '^NoDisplay=true|^Hidden=true' "$file" && continue
       grep -q '^Exec=' "$file" || continue
+      if grep -q '^OnlyShowIn=' "$file" && ! grep -qE '^OnlyShowIn=.*Hyprland' "$file"; then
+        continue
+      fi
       seen["$base"]=1
       printf '%s\t%s\t%s\n' "$(_default_apps_name "$base")" "$base" "$file"
     done < <(find "$dir" -maxdepth 1 -name '*.desktop' -print0 2>/dev/null)
   done | sort -f -k1,1
 }
 
+_autostart_apps_add_menu() {
+  _b_autostart_add() {
+    local name base file
+    while IFS=$'\t' read -r name base file; do
+      [[ -z "$base" ]] && continue
+      cfgr::item::action \
+        --label "$name" \
+        --func "_autostart_apps_toggle '$base' '$file'; _autostart_apps_menu"
+    done < <(_autostart_apps_candidates)
+  }
+
+  cfgr::run "Add Autostart App" "_b_autostart_add"
+}
+
 _autostart_apps_menu() {
   _b_autostart() {
     local autostart_dir="$HOME/.config/autostart"
-    local name base file target label
+    local file base name label
 
-    while IFS=$'\t' read -r name base file; do
-      [[ -z "$base" ]] && continue
-      target="$autostart_dir/$base"
-      if [[ -f "$target" ]] && ! grep -q '^Hidden=true' "$target"; then
-        label="$name  (enabled)"
+    cfgr::item::action \
+      --label "+ Add App" \
+      --func "_autostart_apps_add_menu" \
+      --icon vb-install
+
+    mkdir -p "$autostart_dir"
+    while IFS= read -r -d '' file; do
+      base="${file##*/}"
+      name=$(awk -F= '/^Name=/{print $2; exit}' "$file")
+      [[ -n "$name" ]] || name=$(_default_apps_name "$base")
+      if grep -q '^Hidden=true' "$file"; then
+        label="$name  (disabled)"
       else
-        label="$name"
+        label="$name  (enabled)"
       fi
       cfgr::item::action \
         --label "$label" \
         --func "_autostart_apps_toggle '$base' '$file'; _autostart_apps_menu"
-    done < <(_autostart_apps_list)
+    done < <(find "$autostart_dir" -maxdepth 1 -name '*.desktop' -print0 2>/dev/null | sort -z)
   }
 
   cfgr::run "Autostart Apps" "_b_autostart"
