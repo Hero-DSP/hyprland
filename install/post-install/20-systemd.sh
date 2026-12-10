@@ -18,6 +18,7 @@ user_services=(
 if [[ "$CHASSIS_TYPE" != vm ]]; then
   system_services+=("bluetooth")
   user_services+=("hyprsunset")
+  user_services+=("vb-auto-refresh")
 fi
 
 user_timers=(

@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+[[ -r /sys/class/power_supply/ACAD/online ]] || exit 0
+
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 if [[ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
   sig_dir=$(find "$XDG_RUNTIME_DIR/hypr" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | head -n 1)

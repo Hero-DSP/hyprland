@@ -1,0 +1,12 @@
+[Unit]
+Description=Auto switch Hyprland refresh rate on AC/Battery
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/share/vibranium/bin/vb-auto-refresh --daemon
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
