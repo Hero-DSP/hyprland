@@ -202,11 +202,12 @@ _autostart_apps_add_menu() {
 
 _autostart_services_menu() {
   _b_services() {
-    local unit state label
-    while IFS=' ' read -r unit state _; do
-      [[ "$unit" == *.service ]] || continue
-      [[ "$state" == "static" || "$state" == "indirect" || "$state" == "masked" ]] && continue
-      if [[ "$state" == "enabled" ]]; then
+    local unit_file unit label
+    for unit_file in "$HOME/.config/systemd/user"/*.service; do
+      [[ -f "$unit_file" ]] || continue
+      unit="${unit_file##*/}"
+      [[ "$unit" == *@.service ]] && continue
+      if systemctl --user is-enabled "$unit" &>/dev/null; then
         label="${unit%.service}  (enabled)"
       else
         label="${unit%.service}  (disabled)"
@@ -214,7 +215,7 @@ _autostart_services_menu() {
       cfgr::item::action \
         --label "$label" \
         --func "_autostart_service_toggle '$unit'; _autostart_services_menu"
-    done < <(systemctl --user list-unit-files --type=service --no-legend --no-pager 2>/dev/null | sort)
+    done
   }
 
   cfgr::run "Startup Services" "_b_services"
