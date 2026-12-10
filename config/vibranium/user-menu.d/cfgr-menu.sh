@@ -221,6 +221,41 @@ _autostart_services_menu() {
   cfgr::run "Startup Services" "_b_services"
 }
 
+_autostart_register_cmd() {
+  local name="$1"
+  local cmd="$2"
+  local slug
+  slug=$(printf '%s' "$name" | tr '[:upper:] ' '[:lower:]-' | tr -cd 'a-z0-9-')
+  mkdir -p "$HOME/.config/autostart"
+  cat << EOF_DESKTOP > "$HOME/.config/autostart/${slug}.desktop"
+[Desktop Entry]
+Type=Application
+Name=$name
+Exec=$cmd
+Hidden=false
+NoDisplay=false
+EOF_DESKTOP
+  notify-send -a "Autostart" "Added to autostart" "$name"
+}
+
+_autostart_running_menu() {
+  _b_running() {
+    local comm args
+    while IFS=$'\t' read -r comm args; do
+      [[ -z "$comm" || -z "$args" ]] && continue
+      case "$comm" in
+        bash|zsh|sh|fish|systemd|dbus-*|Hyprland|waybar|awww*|cliphist|alacritty|btop|rofi|pipewire*|wireplumber|xdg-*)
+          continue ;;
+      esac
+      cfgr::item::action \
+        --label "$comm" \
+        --func "_autostart_register_cmd '$comm' $(printf '%q' "$args"); _autostart_apps_menu"
+    done < <(ps -u "$USER" -o comm=,args= | awk '!seen[$1]++ {cmd=$1; $1=""; sub(/^ +/, ""); print cmd "	" $0}' | sort -f)
+  }
+
+  cfgr::run "Add Running Process" "_b_running"
+}
+
 _autostart_apps_menu() {
   _b_autostart() {
     local autostart_dir="$HOME/.config/autostart"
@@ -230,6 +265,11 @@ _autostart_apps_menu() {
       --label "+ Add App" \
       --func "_autostart_apps_add_menu" \
       --icon vb-install
+
+    cfgr::item::action \
+      --label "+ Add Running Process" \
+      --func "_autostart_running_menu" \
+      --icon vb-console
 
     cfgr::item::action \
       --label "User Services" \
