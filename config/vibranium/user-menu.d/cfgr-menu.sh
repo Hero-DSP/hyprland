@@ -223,8 +223,9 @@ _autostart_services_menu() {
 
 _autostart_register_cmd() {
   local name="$1"
-  local cmd="$2"
-  local slug
+  local cmd_b64="$2"
+  local cmd slug
+  cmd=$(printf '%s' "$cmd_b64" | base64 -d)
   slug=$(printf '%s' "$name" | tr '[:upper:] ' '[:lower:]-' | tr -cd 'a-z0-9-')
   mkdir -p "$HOME/.config/autostart"
   cat << EOF_DESKTOP > "$HOME/.config/autostart/${slug}.desktop"
@@ -240,17 +241,23 @@ EOF_DESKTOP
 
 _autostart_running_menu() {
   _b_running() {
-    local comm args
-    while IFS=$'\t' read -r comm args; do
-      [[ -z "$comm" || -z "$args" ]] && continue
-      case "$comm" in
-        bash|zsh|sh|fish|systemd|dbus-*|Hyprland|waybar|awww*|cliphist|alacritty|btop|rofi|pipewire*|wireplumber|xdg-*)
-          continue ;;
-      esac
+    local comm b64
+    while IFS=$'\t' read -r comm b64; do
+      [[ -z "$comm" || -z "$b64" ]] && continue
       cfgr::item::action \
         --label "$comm" \
-        --func "_autostart_register_cmd '$comm' $(printf '%q' "$args"); _autostart_apps_menu"
-    done < <(ps -u "$USER" -o comm=,args= | awk '!seen[$1]++ {cmd=$1; $1=""; sub(/^ +/, ""); print cmd "	" $0}' | sort -f)
+        --func "_autostart_register_cmd '$comm' '$b64'; _autostart_apps_menu"
+    done < <(ps -u "$USER" -o args= | awk '
+      {
+        cmd = $1
+        sub(/^.*\//, "", cmd)
+        if (cmd == "" || seen[cmd]++) next
+        if (cmd ~ /^(ps|awk|sort|rofi|cfgr)$/) next
+        print cmd "\t" $0
+      }
+    ' | sort -f | while IFS=$'\t' read -r c a; do
+      printf '%s\t%s\n' "$c" "$(printf '%s' "$a" | base64 -w0)"
+    done)
   }
 
   cfgr::run "Add Running Process" "_b_running"
