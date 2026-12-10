@@ -23,11 +23,13 @@
 			"format": "Linux {}",
 			"keyColor": "yellow"
 		},
+		/*
 		{
 			"type": "command",
 			"text": "git -C $VIBRANIUM describe --tags --abbrev=0 2>/dev/null",
 			"key": "\uf111",
-			"format": "Vibranium {}",
+			"format": "Vibranium {}
+		*/",
 			"keyColor": "yellow"
 		},
 		{
