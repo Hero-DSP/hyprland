@@ -1,6 +1,6 @@
 * {
   background-h:    {{ background_h }};
-  background-0:    {{ background_0 }};
+  background-0:    {{ background_0 }}f2;
   background-1:    {{ background_1 }};
   background-2:    {{ background_2 }};
   background-3:    {{ background_3 }};
