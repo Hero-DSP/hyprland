@@ -14,11 +14,6 @@
  */
 
 @import "../vibranium/current/theme/waybar.css";
-@define-color background #1a1b26;
-@define-color foreground #a9b1d6;
-@define-color accent     #7aa2f7;
-@define-color urgent     #f7768e;
-@define-color green      #9ece6a;
 
 * {
   background-color: @background;
