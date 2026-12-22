@@ -14,17 +14,22 @@
  */
 
 @import "../vibranium/current/theme/waybar.css";
+@define-color background #1a1b26;
+@define-color foreground #a9b1d6;
+@define-color accent     #7aa2f7;
+@define-color urgent     #f7768e;
+@define-color green      #9ece6a;
 
 * {
-  /* Ignore current GTK theme */
-  all: initial;
-
-  background: @background;
-  color:      @foreground;
-
+  background-color: @background;
+  color: @foreground;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
   font-family: 'Symbols Nerd Font Mono', 'JetBrainsMono Nerd Font Mono';
-  font-size:  12.5px;
+  font-size: 12px;
 }
+
 
 tooltip, tooltip label {
   font-size: 13px;
@@ -37,6 +42,7 @@ tooltip, tooltip label {
 }
 
 #workspaces button {
+  all: initial;
   min-width: 24px;
 }
 
