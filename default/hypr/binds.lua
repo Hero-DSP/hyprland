@@ -583,7 +583,13 @@ hl.bind(mainMod .. " + P", hl.dsp.exec_raw("vb-core-power --next"), { descriptio
 
 --rofi for dunst notification
 hl.bind(mainMod .. " + N", hl.dsp.exec_raw("vb-menu-notifications"), { description = "Notification history" })
-
+hl.bind(
+  mainMod .. " + SHIFT + N",
+  hl.dsp.exec_raw(
+    'bash -c \'if [ "$(dunstctl is-paused)" = "true" ]; then dunstctl set-paused false; notify-send -t 1500 -r 101 "Notifications" "Do Not Disturb: OFF"; else notify-send -t 1200 -r 101 "Notifications" "Do Not Disturb: ON"; sleep 1.3; dunstctl set-paused true; fi\''
+  ),
+  { description = "Toggle Do Not Disturb" }
+)
 -- Other
 
 hl.bind("SUPER + SHIFT + C", hl.dsp.exec_raw("vb-toggle-inhibitor"), { description = "Toggle Caffeine Mode" })
