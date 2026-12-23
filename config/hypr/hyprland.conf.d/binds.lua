@@ -167,7 +167,7 @@ hl.bind("ALT + A", hl.dsp.exec_raw("vb-core-launcher --ai"), { description = "AI
 --
 -- Example:
 --
--- hl.bind("SUPER + SHIFT + W", hl.dsp.exec_raw("vb-toggle-waybar"), { description = "Toggle status bar" })
+hl.bind("SUPER + SHIFT + W", hl.dsp.exec_raw("vb-toggle-waybar"), { description = "Toggle status bar" })
 --
 -- This toggles the visibility of the status bar.
 --
