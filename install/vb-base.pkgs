@@ -132,3 +132,5 @@ pipewire-alsa
 wireplumber
 wiremix
 
+## for tessarect for extract text
+tesseract-data-eng
