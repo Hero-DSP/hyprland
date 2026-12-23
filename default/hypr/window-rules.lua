@@ -195,3 +195,17 @@ local warn_classes = string.format("(?i)(%s)([\\s\\w]*)?\\??", warn_titles)
 attention("title", warn_titles)
 attention("class", warn_classes)
 attention("class", warn_actions_classes)
+
+-- Prevent JetBrains popup dialogs/autocomplete from losing focus on hover
+hl.window_rule({
+  name = "jetbrains-no-follow-mouse",
+  match = { class = "^(jetbrains-.*)$" },
+  no_follow_mouse = true,
+})
+
+-- Hide password managers during screen shares and recordings
+hl.window_rule({
+  name = "password-manager-no-screen-share",
+  match = { class = "^(Bitwarden|1Password|org\\.keepassxc\\.KeePassXC)$" },
+  no_screen_share = true,
+})
