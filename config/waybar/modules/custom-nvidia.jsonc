@@ -1,8 +1,7 @@
 {
 	"custom/nvidia": {
-		"exec": "if [ \"$(cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status 2>/dev/null)\" = \"active\" ]; then echo '{\"text\": \"●\", \"tooltip\": \"NVIDIA RTX 4050: Active\"}'; else echo '{\"text\": \"\"}'; fi",
+		"exec": "/home/sam/.local/bin/nvidia-status.sh",
 		"return-type": "json",
-		"interval": 2,
-		"tooltip": true
+		"interval": 5
 	}
 }
