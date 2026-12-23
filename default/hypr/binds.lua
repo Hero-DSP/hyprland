@@ -461,6 +461,8 @@ hl.bind(
   { description = "Screenshot (window)" }
 )
 
+hl.bind(mainMod .. " + Print", hl.dsp.exec_raw("vb-core-ocr"), { description = "Extract text (OCR) from screenshot" })
+
 -- Volume
 
 hl.bind(
