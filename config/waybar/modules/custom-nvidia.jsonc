@@ -1,7 +1,7 @@
 {
 	"custom/nvidia": {
-		"exec": "/home/sam/.local/bin/nvidia-status.sh",
+		"exec": "nvidia-status.sh",
 		"return-type": "json",
-		"interval": 5
+		"interval": 2
 	}
 }
