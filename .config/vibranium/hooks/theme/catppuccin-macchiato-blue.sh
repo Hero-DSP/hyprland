@@ -1,0 +1,1 @@
+/home/sam/hyprland/.config/vibranium/hooks/theme/catppuccin-macchiato-blue.sh
