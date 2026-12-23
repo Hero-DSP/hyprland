@@ -249,3 +249,24 @@ hl.window_rule({
   },
   suppress_event = "maximize",
 })
+
+-- Omarchy windows.conf:3 — Ignore maximize requests from all apps
+hl.window_rule({
+  name = "global-suppress-maximize",
+  match = { class = ".*" },
+  suppress_event = "maximize",
+})
+
+-- Omarchy windows.conf:9 — Fix dragging issues with blank/floating XWayland windows
+hl.window_rule({
+  name = "fix-xwayland-drags",
+  match = {
+    class = "^$",
+    title = "^$",
+    xwayland = true,
+    float = true,
+    fullscreen = false,
+    pin = false,
+  },
+  no_focus = true,
+})
