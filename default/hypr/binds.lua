@@ -476,6 +476,8 @@ hl.bind(
   { description = "Volume up", locked = true, repeating = true }
 )
 hl.bind("XF86AudioMute", hl.dsp.exec_raw("vb-core-volume --volume-toggle"), { description = "Volume mute" })
+hl.bind(mainMod .. " + CTRL + M", hl.dsp.exec_raw("vb-core-volume --volume-toggle"), { description = "Mute speaker" })
+
 hl.bind("XF86AudioMicMute", hl.dsp.exec_raw("vb-core-volume --microphone-toggle"), { description = "Mute microphone" })
 
 hl.bind(
