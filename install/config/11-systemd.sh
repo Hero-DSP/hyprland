@@ -35,7 +35,8 @@ helpers::write_file /etc/tmpfiles.d/vb-thp-shrinker.conf <<EOF2
 w! /sys/kernel/mm/transparent_hugepage/khugepaged/max_ptes_none - - - - 409
 EOF2
 
-helpers::write_file /etc/systemd/zram-generator.conf <<EOF2
+if ! grep -q '^ID=cachyos$' /etc/os-release 2>/dev/null; then
+  helpers::write_file /etc/systemd/zram-generator.conf <<EOF2
 # vim:ft=systemd
 # man zram-generator.conf:
 # This file was created by Vibranium install scripts.
@@ -68,6 +69,9 @@ zram-size = min(min(ram, 4096) + max(ram - 4096, 0) / 2, 32 * 1024)
 compression-algorithm = zstd
 swap-priority = 100
 EOF2
+else
+  helpers::log::info "CachyOS detected — keeping default zram configuration"
+fi
 
 helpers::write_file /etc/systemd/system.conf.d/50-fast-shutdown.conf <<EOF2
 # vim:ft=systemd
