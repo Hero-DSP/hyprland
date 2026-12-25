@@ -146,7 +146,30 @@ use_network_manager() {
     helpers::remove /etc/resolv.conf
   fi
 
-  sudo systemctl -q enable --now NetworkManager
+  if helpers::has_wifi_adapter; then
+    if term::ask_yes_no Y "Configure ${CYAN}iwd${RESET} as NetworkManager's Wi-Fi backend? (Recommended: use Ethernet, or reboot after install to activate)"; then
+      helpers::log::info "Configuring iwd as NetworkManager Wi-Fi backend (applies on next reboot)"
+      if ! pacman -Qq iwd &>/dev/null; then
+        helpers::install_pkg iwd
+      fi
+
+      helpers::write_file /etc/NetworkManager/conf.d/wifi_backend.conf <<EOF2
+[device]
+wifi.backend=iwd
+EOF2
+
+      sudo systemctl -q disable wpa_supplicant 2>/dev/null
+      sudo systemctl -q mask wpa_supplicant
+      sudo systemctl -q enable iwd
+    else
+      helpers::log::info "Skipping iwd backend setup (keeping default wpa_supplicant)"
+    fi
+  fi
+
+  sudo systemctl -q enable NetworkManager
+  if ! systemctl is-active --quiet NetworkManager; then
+    sudo systemctl -q start NetworkManager
+  fi
 }
 
 # Switch the active network stack to systemd-networkd + iwd, migrating
