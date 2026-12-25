@@ -41,7 +41,7 @@ _add_user_to_group() {
 }
 
 _enable_systemd_units() {
-  sudo systemctl --quiet enable --now libvirtd.socket
+  sudo systemctl --quiet enable --now virtqemud.socket virtnetworkd.socket virtstoraged.socket virtnodedevd.socket
 }
 
 _configure_virsh_network() {
@@ -103,7 +103,7 @@ if [[ "$CHASSIS_TYPE" == vm ]] && [[ "$_allow_paravirtualization" == false ]]; t
 fi
 
 if command -v virsh > /dev/null; then
-  if systemctl -q is-enabled libvirtd.socket ||
+  if systemctl -q is-enabled virtqemud.socket virtnetworkd.socket virtstoraged.socket virtnodedevd.socket ||
     systemctl -q is-enabled libvirtd.service; then
 
     # Show green logo as indication of success
@@ -116,19 +116,19 @@ if command -v virsh > /dev/null; then
     vb::print "$Y" "The QEMU was set up before, but looks like required service is down"
 
     if term::ask_yes_no Y "Would you like to fix it now?"; then
-      if ! sudo systemctl -q enable --now libvirtd.socket; then
+      if ! sudo systemctl -q enable --now virtqemud.socket virtnetworkd.socket virtstoraged.socket virtnodedevd.socket; then
         log::error "Failed to enable systemd unit"
         term::disable_input
         _operation_canceled
         exit 1
       fi
 
-      vb::print "$G" "Enabled and started ${Y}libvirtd.socket${RS}"
+      vb::print "$G" "Enabled and started ${Y}virtqemud.socket virtnetworkd.socket virtstoraged.socket virtnodedevd.socket${RS}"
 
       term::disable_input
       _ensure_virt_manager
     else
-      vb::print "$Y" "You've set up QEMU before. Don't forget to enable ${Y}libvirtd.socket${RS} manually"
+      vb::print "$Y" "You've set up QEMU before. Don't forget to enable ${Y}virtqemud.socket virtnetworkd.socket virtstoraged.socket virtnodedevd.socket${RS} manually"
     fi
   fi
 
@@ -154,7 +154,7 @@ else
 fi
 
 term::disable_input
-if ! vb-pkg-install --embedded -- $qemu_variant libvirt dnsmasq virt-manager; then
+if ! vb-pkg-install --embedded -- $qemu_variant libvirt dnsmasq virt-manager swtpm qemu-audio-pipewire; then
   _operation_canceled
   exit 1
 fi
