@@ -1,3 +1,3 @@
 #!/bin/bash
 
-vb-theme-set Nightfox-Carbonfox
+vb-theme-set Catppuccin-Macchiato
