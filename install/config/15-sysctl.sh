@@ -1,26 +1,26 @@
 #!/bin/bash
 
 case "$CHASSIS_TYPE" in
-  laptop | convertible | tablet)
-    DIRTY_BYTES="134217728"
-    DIRTY_BACKGROUND_BYTES="33554432"
-    DIRTY_WRITEBACK_CENTISECS="1000"
-    ;;
+laptop | convertible | tablet)
+  DIRTY_BYTES="134217728"
+  DIRTY_BACKGROUND_BYTES="33554432"
+  DIRTY_WRITEBACK_CENTISECS="1000"
+  ;;
 
-  desktop)
-    DIRTY_BYTES="268435456"
-    DIRTY_BACKGROUND_BYTES="67108864"
-    DIRTY_WRITEBACK_CENTISECS="1500"
-    ;;
+desktop)
+  DIRTY_BYTES="268435456"
+  DIRTY_BACKGROUND_BYTES="67108864"
+  DIRTY_WRITEBACK_CENTISECS="1500"
+  ;;
 
-  vm)
-    exit 0
-    ;;
+vm)
+  exit 0
+  ;;
 esac
 
 helpers::log::info "Configuring kernel (device type: $CHASSIS_TYPE)"
 
-helpers::write_file /etc/sysctl.d/vibranium-sysctl.conf << EOF2
+helpers::write_file /etc/sysctl.d/vibranium-sysctl.conf <<EOF2
 # Enable the sysctl setting kernel.unprivileged_userns_clone to allow normal users to run unprivileged containers.
 kernel.unprivileged_userns_clone = 1
 
@@ -48,7 +48,8 @@ net.ipv4.tcp_mtu_probing = 1
 fs.file-max = 2097152
 EOF2
 
-helpers::write_file /etc/sysctl.d/vibranium-vm.conf << EOF2
+if ! grep -q '^ID=cachyos$' /etc/os-release 2>/dev/null; then
+  helpers::write_file /etc/sysctl.d/vibranium-vm.conf <<EOF2
 # The sysctl swappiness parameter determines the kernel's preference for
 # pushing anonymous pages or page cache to disk in memory-starved situations.
 # A low value causes the kernel to prefer freeing up open files (page cache).
@@ -84,3 +85,6 @@ vm.dirty_background_bytes = $DIRTY_BACKGROUND_BYTES
 # hundredths of a second. Default is 500.
 # vm.dirty_writeback_centisecs = $DIRTY_WRITEBACK_CENTISECS
 EOF2
+else
+  helpers::log::info "CachyOS detected — keeping default VM sysctl settings"
+fi
