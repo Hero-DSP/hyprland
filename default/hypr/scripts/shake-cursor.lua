@@ -8,7 +8,7 @@ local poll_sec = 0.05
 local min_delta = 15
 local window_sec = 0.6
 local needed_flips = 4
-local hold_sec = 1.0
+local hold_sec = 0.8
 
 local function get_x()
   local h = io.popen("hyprctl cursorpos 2>/dev/null")
