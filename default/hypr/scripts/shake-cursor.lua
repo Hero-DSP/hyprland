@@ -8,14 +8,18 @@ local poll_sec = 0.05
 local min_delta = 15
 local window_sec = 0.6
 local needed_flips = 4
-local hold_sec = 2.0
+local hold_sec = 1.0
 
 local function get_x()
   local h = io.popen("hyprctl cursorpos 2>/dev/null")
-  if not h then return nil end
+  if not h then
+    return nil
+  end
   local out = h:read("*l")
   h:close()
-  if not out then return nil end
+  if not out then
+    return nil
+  end
   local x = out:match("(%-?%d+),")
   return tonumber(x)
 end
